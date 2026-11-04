@@ -9,7 +9,9 @@ export default defineConfig({
     lib: {
       entry: resolve(__dirname, 'src/index.tsx'),
       name: 'AlapaiWidget',
-      fileName: () => 'widget-app.js',
+      // v2: needs the loader that passes the appearance config. The old
+      // widget-app.js stays on the CDN for browsers still caching the old loader.
+      fileName: () => 'widget-app-v2.js',
       formats: ['iife'],
     },
     rollupOptions: {

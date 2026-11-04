@@ -11,6 +11,8 @@ interface ChatWindowProps {
   onSendMessage: (text: string, images?: string[]) => void;
   status: ConnectionStatus;
   isTyping: boolean;
+  title?: string;
+  greeting?: string;
 }
 
 export const ChatWindow: React.FC<ChatWindowProps> = ({
@@ -20,12 +22,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   onSendMessage,
   status,
   isTyping,
+  title,
+  greeting,
 }) => {
   return (
     <div className={`alapai-chat-window ${isOpen ? "open" : ""}`}>
       <div className="alapai-chat-header">
         <div className="alapai-chat-header-info">
-          <span className="alapai-chat-title">Chat Support</span>
+          <span className="alapai-chat-title">{title || "Chat Support"}</span>
           <ConnectionStatusIndicator status={status} />
         </div>
         <button onClick={onClose} aria-label="Close Chat">
@@ -34,7 +38,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           </svg>
         </button>
       </div>
-      <MessageList messages={messages} isTyping={isTyping} />
+      <MessageList messages={messages} isTyping={isTyping} greeting={greeting} />
       <MessageInput onSend={onSendMessage} status={status} />
     </div>
   );
