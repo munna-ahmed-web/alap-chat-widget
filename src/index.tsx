@@ -5,19 +5,7 @@ import { themeVars } from "./widget/theme";
 import widgetStyles from "./styles/widget.css?inline";
 import type { AlapaiWidgetAPI, AlapaiWidgetConfig, WidgetAppearance } from "./global";
 
-const DEFAULT_API_BASE = "https://api.alapai.app";
 const ROOT_ID = "alapai-widget-root";
-
-/** Only when a page calls init() itself (dev demos) — the loader passes it. */
-const fetchAppearance = async (config: AlapaiWidgetConfig): Promise<WidgetAppearance | null> => {
-  try {
-    const base = config.apiBase ?? DEFAULT_API_BASE;
-    const response = await fetch(`${base}/api/public/widget/${encodeURIComponent(config.clientId)}/config/`);
-    return response.ok ? ((await response.json()) as WidgetAppearance) : null;
-  } catch {
-    return null;
-  }
-};
 
 const mount = (config: AlapaiWidgetConfig, appearance: WidgetAppearance | null) => {
   const container = document.createElement("div");
@@ -49,13 +37,7 @@ const initWidget = (config: AlapaiWidgetConfig) => {
     console.warn("AlapaiWidget is already initialized.");
     return;
   }
-  if (config.appearance !== undefined) {
-    mount(config, config.appearance);
-    return;
-  }
-  void fetchAppearance(config).then((appearance) => {
-    if (!document.getElementById(ROOT_ID)) mount(config, appearance);
-  });
+  mount(config, config.appearance);
 };
 
 /** Hidden, not unmounted: the chat and its socket survive a trip through the
@@ -65,11 +47,9 @@ const setVisible = (visible: boolean) => {
   if (container) container.style.display = visible ? "" : "none";
 };
 
-// Attach to the loader's AlapaiWidget function (keeping hide/show working);
-// a page with no loader gets a plain object.
+// Attach to the loader's AlapaiWidget function so hide/show keep working.
 if (typeof window !== "undefined") {
-  const api = (window.AlapaiWidget ??
-    (Object.assign(() => undefined, {}) as AlapaiWidgetAPI)) as AlapaiWidgetAPI;
+  const api = window.AlapaiWidget ?? ((() => undefined) as AlapaiWidgetAPI);
   api.init = initWidget;
   api.setVisible = setVisible;
   window.AlapaiWidget = api;

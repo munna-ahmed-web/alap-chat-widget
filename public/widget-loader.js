@@ -46,6 +46,7 @@
   ).replace(/\/+$/, "");
 
   var state = {
+    domReady: false,
     configLoaded: false,
     blocked: false, // widget switched off or this site not allowed
     appearance: null,
@@ -92,7 +93,7 @@
 
   /* ---- Show / hide ----------------------------------------------------- */
   function update() {
-    if (!state.configLoaded || state.blocked) return;
+    if (!state.domReady || !state.configLoaded || state.blocked) return;
     var visible = !state.manualHidden && !pathHidden();
 
     if (!state.appReady) {
@@ -184,14 +185,18 @@
     xhr.send();
   }
 
-  function start() {
-    watchNavigation();
-    fetchConfig();
+  // The config needs no DOM, so it is requested straight away; drawing
+  // (the app mounts on <body>) waits for the page.
+  function onDomReady() {
+    state.domReady = true;
+    update();
   }
 
+  watchNavigation();
+  fetchConfig();
   if (document.readyState === "complete" || document.readyState === "interactive") {
-    start();
+    onDomReady();
   } else {
-    document.addEventListener("DOMContentLoaded", start);
+    document.addEventListener("DOMContentLoaded", onDomReady);
   }
 })();

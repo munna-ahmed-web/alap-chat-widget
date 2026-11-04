@@ -13,9 +13,8 @@ export interface WidgetAppearance {
 export interface AlapaiWidgetConfig {
   clientId: string;
   apiBase?: string;
-  /** Set by the loader; null = config unavailable, use the default look.
-   * Left out when a page calls init() directly — the app then fetches it. */
-  appearance?: WidgetAppearance | null;
+  /** Read by the loader; null = config unavailable, use the default look. */
+  appearance: WidgetAppearance | null;
 }
 
 /** `AlapaiWidget('hide' | 'show')` from the loader, plus what the app adds. */

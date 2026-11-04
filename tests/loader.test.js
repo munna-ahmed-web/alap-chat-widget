@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 const LOADER = readFileSync(resolve(__dirname, '../public/widget-loader.js'), 'utf8');
 const KEY = '62a83cee-caf9-44f4-9ec8-d049cbd84312';
 
-function makePage({ path = '/', preCommands = [] } = {}) {
+function makePage({ path = '/', preCommands = [], readyState = 'complete' } = {}) {
   const listeners = {};
   const injected = [];
   const requests = [];
@@ -38,13 +38,14 @@ function makePage({ path = '/', preCommands = [] } = {}) {
   };
   FakeXHR.prototype.fail = function () { this.onerror && this.onerror(); };
 
+  const docListeners = {};
   const document = {
-    readyState: 'complete',
+    readyState,
     currentScript: { getAttribute: (name) => (name === 'data-client-id' ? KEY : null) },
     createElement: () => ({}),
     head: { appendChild: (el) => injected.push(el) },
     getElementsByTagName: () => [],
-    addEventListener: () => {},
+    addEventListener: (type, fn) => { (docListeners[type] = docListeners[type] || []).push(fn); },
   };
 
   const window = {
@@ -78,7 +79,9 @@ function makePage({ path = '/', preCommands = [] } = {}) {
     (listeners.popstate || []).forEach((fn) => fn());
   };
 
-  return { window, run, requests, injected, app, finishAppLoad, navigate, back };
+  const domReady = () => (docListeners.DOMContentLoaded || []).forEach((fn) => fn());
+
+  return { window, run, requests, injected, app, finishAppLoad, navigate, back, domReady };
 }
 
 const CONFIG = {
@@ -94,6 +97,17 @@ describe('widget-loader', () => {
     expect(page.requests).toHaveLength(1);
     expect(page.requests[0].url).toBe(`https://api.alapai.app/api/public/widget/${KEY}/config/`);
     expect(page.injected).toHaveLength(0);
+  });
+
+  it('asks for the config while the page is still loading, draws once it has', () => {
+    const page = makePage({ readyState: 'loading' });
+    page.run();
+    expect(page.requests).toHaveLength(1);
+    page.requests[0].respond(200, CONFIG);
+    expect(page.injected).toHaveLength(0);
+
+    page.domReady();
+    expect(page.injected).toHaveLength(1);
   });
 
   it('loads the app with its appearance on a public page', () => {

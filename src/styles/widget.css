@@ -517,7 +517,6 @@
 
 @media (max-width: 480px) {
   .alapai-widget-container.position-left {
-    right: auto;
     left: 16px;
   }
 }
