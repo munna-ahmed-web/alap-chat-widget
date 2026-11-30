@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Message } from '../widget/MessageList';
+import { agentMessageFromFrame } from '../widget/agentMessage';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'error' | 'disconnected';
 
@@ -74,14 +75,7 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
         } else if (type === 'message') {
           // Incoming agent message — clear typing indicator first
           setIsTyping(false);
-          const text = (data['text'] as string) ?? '';
-          const images = data['images'] as string[] | undefined;
-          appendMessage({
-            id: `agent-${Date.now()}`,
-            role: 'agent',
-            text,
-            images,
-          });
+          appendMessage(agentMessageFromFrame(data, `agent-${Date.now()}`));
         } else if (type === 'error') {
           console.error('[AlapaiWidget] Server error:', data['message']);
           setIsTyping(false);
