@@ -60,7 +60,7 @@ export const MessageList: React.FC<MessageListProps> = ({ messages, isTyping, gr
             <audio key={`a${i}`} src={url} controls preload="metadata" className="alapai-message-audio" />
           ))}
           {msg.videos?.map((url, i) => (
-            <video key={`v${i}`} src={url} controls playsInline preload="metadata" className="alapai-message-video" />
+            <video key={`v${i}`} src={url} controls playsInline preload="none" className="alapai-message-video" />
           ))}
         </div>
       ))}

@@ -18,15 +18,12 @@ function urlList(value: unknown): string[] {
  * and video reply arrived as text only.
  */
 export function agentMessageFromFrame(data: Record<string, unknown>, id: string): Message {
-  const audios = urlList(data['audio_urls']);
-  // A spoken (TTS) reply comes as a single `audio_url`.
-  const tts = urlList([data['audio_url']]);
   return {
     id,
     role: 'agent',
     text: typeof data['text'] === 'string' ? data['text'] : '',
     images: urlList(data['image_urls']),
-    audios: [...audios, ...tts.filter((u) => !audios.includes(u))],
+    audios: urlList(data['audio_urls']),
     videos: urlList(data['video_urls']),
   };
 }

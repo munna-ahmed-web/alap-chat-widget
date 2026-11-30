@@ -2,8 +2,8 @@
  * agentMessage.ts — turns the server's `message` frame into a chat bubble.
  * Covers: photos arrive under `image_urls` (the key the backend sends — the
  * widget used to read `images`, so no photo ever showed), voice notes under
- * `audio_urls`, videos under `video_urls`, the single TTS `audio_url`, and
- * malformed / non-http entries being dropped instead of rendered.
+ * `audio_urls`, videos under `video_urls`, and malformed / non-http entries
+ * being dropped instead of rendered.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -30,13 +30,6 @@ describe('agentMessageFromFrame', () => {
     expect(msg.audios).toEqual(['https://cdn.x/v.ogg']);
     expect(msg.videos).toEqual(['https://cdn.x/c.mp4']);
     expect(msg.images).toEqual([]);
-  });
-
-  it('includes a TTS voice reply sent as audio_url', () => {
-    const msg = agentMessageFromFrame(
-      { type: 'message', text: 'hi', audio_url: 'https://cdn.x/tts.mp3' }, 'id3',
-    );
-    expect(msg.audios).toEqual(['https://cdn.x/tts.mp3']);
   });
 
   it('drops non-string and non-http entries', () => {

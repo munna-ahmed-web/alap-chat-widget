@@ -33,10 +33,6 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [isTyping, setIsTyping] = useState(false);
   const [contact, setContact] = useState<ContactState>(NO_CONTACT);
-  // A message the server held back with `contact_required`; sent once the
-  // visitor leaves a number, so they don't have to type it again.
-  const heldMessageRef = useRef<Record<string, unknown> | null>(null);
-  const lastSentRef = useRef<Record<string, unknown> | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const retryCountRef = useRef(0);
@@ -100,10 +96,8 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
           setIsTyping(false);
           appendMessage(agentMessageFromFrame(data, `agent-${Date.now()}`));
         } else if (type === 'contact_ok') {
+          // The server answers any message it held back on its own.
           setContact((prev) => ({ ...prev, hasContact: true, saving: false, error: null }));
-          const held = heldMessageRef.current;
-          heldMessageRef.current = null;
-          if (held) ws.send(JSON.stringify(held));
         } else if (type === 'contact_error') {
           setContact((prev) => ({
             ...prev, saving: false,
@@ -113,7 +107,6 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
           // The config said otherwise (an owner just switched the mode):
           // trust the server and show the form.
           setIsTyping(false);
-          heldMessageRef.current = lastSentRef.current;
           setContact((prev) => ({ ...prev, mode: 'before_chat', hasContact: false }));
         } else if (type === 'error') {
           console.error('[AlapaiWidget] Server error:', data['message']);
@@ -172,7 +165,6 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
     if (images && images.length > 0) {
       payload['images'] = images.slice(0, 5);
     }
-    lastSentRef.current = payload;
     wsRef.current!.send(JSON.stringify(payload));
   }, [appendMessage]);
 

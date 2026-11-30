@@ -45,7 +45,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const prompt = contactPrompt({
     mode: contact.mode,
     hasContact: contact.hasContact,
-    agentReplies: messages.filter((m) => m.role === "agent").length,
+    hasAgentReply: messages.some((m) => m.role === "agent"),
     dismissed,
   });
   const form = prompt && (

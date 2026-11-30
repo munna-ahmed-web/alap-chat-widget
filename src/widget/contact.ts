@@ -5,8 +5,8 @@ export type ContactCapture = 'off' | 'in_chat' | 'before_chat';
 export interface ContactPromptState {
   mode: ContactCapture | undefined;
   hasContact: boolean;
-  /** Agent bubbles shown so far this session. */
-  agentReplies: number;
+  /** The shop has answered at least once this session. */
+  hasAgentReply: boolean;
   /** The visitor pressed "Skip" on the during-chat card. */
   dismissed: boolean;
 }
@@ -19,17 +19,6 @@ export interface ContactPromptState {
 export function contactPrompt(s: ContactPromptState): 'form' | 'card' | null {
   if (s.hasContact) return null;
   if (s.mode === 'before_chat') return 'form';
-  if (s.mode === 'in_chat' && s.agentReplies > 0 && !s.dismissed) return 'card';
+  if (s.mode === 'in_chat' && s.hasAgentReply && !s.dismissed) return 'card';
   return null;
-}
-
-const BENGALI_DIGITS: Record<string, string> = {
-  '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',
-  '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9',
-};
-
-/** A quick check before sending; the server's normalisation is the real rule. */
-export function looksLikePhone(raw: string): boolean {
-  const digits = raw.replace(/[০-৯]/g, (d) => BENGALI_DIGITS[d]).replace(/\D/g, '');
-  return digits.length >= 8 && digits.length <= 15;
 }

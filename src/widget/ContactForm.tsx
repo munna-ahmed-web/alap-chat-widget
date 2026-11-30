@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { looksLikePhone } from './contact';
 
 interface ContactFormProps {
   /** 'form' replaces the input before the chat; 'card' sits in the chat and can be skipped. */
@@ -17,19 +16,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [localError, setLocalError] = useState<string | null>(null);
-
+  // The number's rule lives on the server (one normaliser); its error shows here.
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!looksLikePhone(phone)) {
-      setLocalError('Please enter a valid WhatsApp number.');
-      return;
-    }
-    setLocalError(null);
     onSubmit(name.trim(), phone.trim());
   };
-
-  const shownError = localError || error;
 
   return (
     <form className={`alapai-contact alapai-contact-${variant}`} onSubmit={submit}>
@@ -58,7 +49,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         disabled={disabled || saving}
         required
       />
-      {shownError && <p className="alapai-contact-error">{shownError}</p>}
+      {error && <p className="alapai-contact-error">{error}</p>}
       <div className="alapai-contact-actions">
         {onSkip && (
           <button type="button" className="alapai-contact-skip" onClick={onSkip} disabled={saving}>
