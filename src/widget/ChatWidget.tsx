@@ -11,7 +11,8 @@ interface ChatWidgetProps {
 
 export const ChatWidget: React.FC<ChatWidgetProps> = ({ config, appearance }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { messages, status, isTyping, sendMessage } = useWebSocket(config.clientId);
+  const { messages, status, isTyping, sendMessage, contact, submitContact } =
+    useWebSocket(config.clientId);
 
   return (
     <div
@@ -26,6 +27,9 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ config, appearance }) =>
         isTyping={isTyping}
         title={appearance?.title}
         greeting={appearance?.greeting}
+        contact={contact}
+        onSubmitContact={submitContact}
+        clientId={config.clientId}
       />
       <ChatButton
         isOpen={isOpen}

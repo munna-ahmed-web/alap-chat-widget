@@ -420,6 +420,85 @@
   background: #000;
 }
 
+/* ─── Contact form / card ─────────────────────────────── */
+.alapai-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-color, #fff);
+}
+
+.alapai-contact-card {
+  margin: 0 12px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.alapai-contact-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.alapai-contact input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  outline: none;
+}
+
+.alapai-contact input:focus {
+  border-color: var(--primary-color);
+}
+
+.alapai-contact-error {
+  margin: 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.alapai-contact-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.alapai-contact-submit,
+.alapai-contact-skip {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.alapai-contact-submit {
+  background: var(--primary-color);
+  color: var(--on-primary, #fff);
+}
+
+.alapai-contact-skip {
+  background: transparent;
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+.alapai-contact-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.alapai-contact-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
 /* ─── Empty State ────────────────────────────────────── */
 .alapai-empty-state {
   display: flex;

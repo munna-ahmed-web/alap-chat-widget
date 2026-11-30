@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Message } from '../widget/MessageList';
 import { agentMessageFromFrame } from '../widget/agentMessage';
+import type { ContactCapture } from '../widget/contact';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'error' | 'disconnected';
 
@@ -9,7 +10,19 @@ interface UseWebSocketReturn {
   status: ConnectionStatus;
   isTyping: boolean;
   sendMessage: (text: string, images?: string[]) => void;
+  contact: ContactState;
+  submitContact: (name: string, phone: string) => void;
 }
+
+export interface ContactState {
+  /** The widget's contact_capture, from init_ok. */
+  mode: ContactCapture | undefined;
+  hasContact: boolean;
+  saving: boolean;
+  error: string | null;
+}
+
+const NO_CONTACT: ContactState = { mode: undefined, hasContact: false, saving: false, error: null };
 
 const WS_BASE = 'wss://api.alapai.app/ws/widget/';
 const MAX_RETRIES = 3;
@@ -19,6 +32,11 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [isTyping, setIsTyping] = useState(false);
+  const [contact, setContact] = useState<ContactState>(NO_CONTACT);
+  // A message the server held back with `contact_required`; sent once the
+  // visitor leaves a number, so they don't have to type it again.
+  const heldMessageRef = useRef<Record<string, unknown> | null>(null);
+  const lastSentRef = useRef<Record<string, unknown> | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const retryCountRef = useRef(0);
@@ -68,6 +86,11 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
           if (sessionId) localStorage.setItem(sessionKey, sessionId);
           retryCountRef.current = 0;
           isReadyRef.current = true;
+          setContact((prev) => ({
+            ...prev,
+            mode: data['contact_capture'] as ContactCapture | undefined,
+            hasContact: Boolean(data['has_contact']),
+          }));
           setStatus('connected');
         } else if (type === 'typing') {
           // Agent is typing — show the animated indicator
@@ -76,6 +99,22 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
           // Incoming agent message — clear typing indicator first
           setIsTyping(false);
           appendMessage(agentMessageFromFrame(data, `agent-${Date.now()}`));
+        } else if (type === 'contact_ok') {
+          setContact((prev) => ({ ...prev, hasContact: true, saving: false, error: null }));
+          const held = heldMessageRef.current;
+          heldMessageRef.current = null;
+          if (held) ws.send(JSON.stringify(held));
+        } else if (type === 'contact_error') {
+          setContact((prev) => ({
+            ...prev, saving: false,
+            error: (data['text'] as string) || 'Please check the number.',
+          }));
+        } else if (type === 'contact_required') {
+          // The config said otherwise (an owner just switched the mode):
+          // trust the server and show the form.
+          setIsTyping(false);
+          heldMessageRef.current = lastSentRef.current;
+          setContact((prev) => ({ ...prev, mode: 'before_chat', hasContact: false }));
         } else if (type === 'error') {
           console.error('[AlapaiWidget] Server error:', data['message']);
           setIsTyping(false);
@@ -133,8 +172,15 @@ export function useWebSocket(clientId: string): UseWebSocketReturn {
     if (images && images.length > 0) {
       payload['images'] = images.slice(0, 5);
     }
+    lastSentRef.current = payload;
     wsRef.current!.send(JSON.stringify(payload));
   }, [appendMessage]);
 
-  return { messages, status, isTyping, sendMessage };
+  const submitContact = useCallback((name: string, phone: string) => {
+    if (!isReadyRef.current || wsRef.current?.readyState !== WebSocket.OPEN) return;
+    setContact((prev) => ({ ...prev, saving: true, error: null }));
+    wsRef.current!.send(JSON.stringify({ type: 'contact', name, phone }));
+  }, []);
+
+  return { messages, status, isTyping, sendMessage, contact, submitContact };
 }
