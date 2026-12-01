@@ -1,32 +1,28 @@
-/** The widget's look, as GET /api/public/widget/<key>/config/ returns it. */
-export interface WidgetAppearance {
-  primary_color: string;
-  /** A preset icon name, or 'image' to draw `icon_url`. */
-  icon: 'chat' | 'message' | 'headset' | 'sparkle' | 'image';
-  icon_url: string | null;
-  title: string;
-  greeting: string;
-  position: 'left' | 'right';
-  hidden_paths: string[];
-}
+import type { WidgetAppearance } from './appearance';
 
 export interface AlapaiWidgetConfig {
   clientId: string;
-  apiBase?: string;
-  /** Read by the loader; null = config unavailable, use the default look. */
-  appearance: WidgetAppearance | null;
+  /** Already fetched by the loader; `init` fetches it itself when absent. */
+  appearance?: WidgetAppearance;
 }
 
-/** `AlapaiWidget('hide' | 'show')` from the loader, plus what the app adds. */
+export type AlapaiWidgetCommand = 'init' | 'hide' | 'show' | 'open' | 'close';
+
+/** Callable — `AlapaiWidget('hide')` — and also `AlapaiWidget.hide()`. */
 export interface AlapaiWidgetAPI {
-  (command: string): void;
-  q?: IArguments[];
-  init?: (config: AlapaiWidgetConfig) => void;
-  setVisible?: (visible: boolean) => void;
+  (command: AlapaiWidgetCommand, ...args: unknown[]): void;
+  init: (config: AlapaiWidgetConfig) => Promise<void>;
+  hide: () => void;
+  show: () => void;
+  open: () => void;
+  close: () => void;
+  /** Calls queued by the loader's stub before this bundle arrived. */
+  q?: ArrayLike<unknown>[];
 }
 
 declare global {
   interface Window {
-    AlapaiWidget: AlapaiWidgetAPI;
+    AlapaiWidget?: AlapaiWidgetAPI;
+    __ALAPAI_WIDGET_LOADER__?: boolean;
   }
 }

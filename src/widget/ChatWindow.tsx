@@ -9,12 +9,12 @@ import type { ConnectionStatus, ContactState } from "../hooks/useWebSocket";
 interface ChatWindowProps {
   isOpen: boolean;
   onClose: () => void;
+  title: string;
+  greeting: string;
   messages: Message[];
   onSendMessage: (text: string, images?: string[]) => void;
   status: ConnectionStatus;
   isTyping: boolean;
-  title?: string;
-  greeting?: string;
   contact: ContactState;
   onSubmitContact: (name: string, phone: string) => void;
   clientId: string;
@@ -23,12 +23,12 @@ interface ChatWindowProps {
 export const ChatWindow: React.FC<ChatWindowProps> = ({
   isOpen,
   onClose,
+  title,
+  greeting,
   messages,
   onSendMessage,
   status,
   isTyping,
-  title,
-  greeting,
   contact,
   onSubmitContact,
   clientId,
@@ -63,7 +63,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     <div className={`alapai-chat-window ${isOpen ? "open" : ""}`}>
       <div className="alapai-chat-header">
         <div className="alapai-chat-header-info">
-          <span className="alapai-chat-title">{title || "Chat Support"}</span>
+          <span className="alapai-chat-title">{title}</span>
           <ConnectionStatusIndicator status={status} />
         </div>
         <button onClick={onClose} aria-label="Close Chat">

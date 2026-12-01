@@ -13,8 +13,7 @@ export interface Message {
 interface MessageListProps {
   messages: Message[];
   isTyping: boolean;
-  /** The owner's welcome line, shown as the shop's first bubble. Display
-   * only — never sent, so the agent's history stays the real conversation. */
+  /** The owner's opening line — drawn locally, never sent to the server. */
   greeting?: string;
 }
 
